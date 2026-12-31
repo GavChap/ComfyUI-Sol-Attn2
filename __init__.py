@@ -110,7 +110,8 @@ class SolAttn2(io.ComfyNode):
                 io.Model.Input("model"),
                 io.Combo.Input("mode", options=["sparse", "dense 4-bit"]),
                 io.Float.Input("beta", default=1.35, min=0.0, max=10.0, step=0.05,
-                               tooltip="Higher values select fewer blocks in sparse mode."),
+                               tooltip="Higher values select fewer blocks in sparse mode. "
+                                       "For MiniMax H3, try a value below 0.5. Dense 4-bit ignores beta."),
                 io.Int.Input("min_tokens", default=4096, min=1, max=10000000, step=1,
                              tooltip="Use the existing attention backend for shorter sequences."),
             ],

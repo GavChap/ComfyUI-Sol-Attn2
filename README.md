@@ -30,6 +30,8 @@ Search for **Sol-Attn2** under **model → patch**. Connect **model loader → S
 
 The node handles unmasked self-attention with 128 channels per head. It converts FP16 inputs to BF16 for the kernel and restores the original output dtype. Unsupported devices, masked calls, mismatched Q/K/V shapes and unsupported layouts use the previous backend.
 
+**MiniMax H3 sparse mode** — Start with `beta` below 0.5. In testing on an RTX 5070 Ti, sparse attention at 1.35 reduced video quality substantially. Compare against dense 4-bit with the same seed to judge the trade-off for your workflow.
+
 For MiniMax H3, the node keeps the conditioning prefix selected. In sparse mode on SM120 it recomputes those query rows with BF16 attention. It uses raster token order and a fixed beta throughout sampling.
 
 ## Confirm that Sol-Attn2 ran
