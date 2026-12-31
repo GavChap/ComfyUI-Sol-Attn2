@@ -32,6 +32,12 @@ The node handles unmasked self-attention with 128 channels per head. It converts
 
 For MiniMax H3, the node keeps the conditioning prefix selected. In sparse mode on SM120 it recomputes those query rows with BF16 attention. It uses raster token order and a fixed beta throughout sampling.
 
+## Confirm that Sol-Attn2 ran
+
+Check the terminal running ComfyUI during sampling. The node logs `Sol-Attn2 active` after its first successful attention call, with the mode, device, token count and head count. This appears once per model patch. ComfyUI can reuse the patch across queued runs, so restart ComfyUI for a fresh check.
+
+If sampling finishes without that message after a restart, check that the sampler receives the patched model and that the attention calls meet the requirements above. The startup import list only confirms that ComfyUI loaded the node.
+
 ## CUDA compilation
 
 The first eligible call builds the kernels. NVIDIA caches them under `TORCH_EXTENSIONS_DIR` or `~/.cache/torch_extensions`. The build checks `nvcc --version` even when it can reuse a cached binary.

@@ -1,3 +1,4 @@
+import logging
 import math
 import os
 import shutil
@@ -18,8 +19,12 @@ except ModuleNotFoundError as exc:
 
 
 def make_override(previous, beta, min_tokens, dense):
+    reported = False
+
     def override(func, q, k, v, heads, mask=None, attn_precision=None,
                  skip_reshape=False, skip_output_reshape=False, **kwargs):
+        nonlocal reported
+
         def fallback():
             args = (q, k, v, heads)
             kw = dict(mask=mask, attn_precision=attn_precision, skip_reshape=skip_reshape,
@@ -78,6 +83,11 @@ def make_override(previous, beta, min_tokens, dense):
                 del qi, ki, vi, result
             else:
                 out = result.to(q.dtype)
+
+        if not reported:
+            mode = "dense 4-bit" if dense else f"sparse (beta={beta:g})"
+            logging.info("Sol-Attn2 active: %s on %s, %d tokens, %d heads", mode, q.device, tokens, heads)
+            reported = True
 
         if skip_output_reshape:
             return out.transpose(1, 2)
