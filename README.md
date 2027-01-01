@@ -32,7 +32,7 @@ The node handles unmasked self-attention with 128 channels per head. It converts
 
 **MiniMax H3 sparse mode** — Start with `beta` below 0.5. In testing on an RTX 5070 Ti, sparse attention at 1.35 reduced video quality substantially. Compare against dense 4-bit with the same seed to judge the trade-off for your workflow.
 
-For MiniMax H3, the node keeps the conditioning prefix selected. In sparse mode on SM120 it recomputes those query rows with BF16 attention. It uses raster token order and a fixed beta throughout sampling.
+For MiniMax H3, the node keeps the conditioning and audio prefix selected. On SM120 it recomputes those query rows with BF16 attention in both sparse and dense 4-bit modes. It uses raster token order and a fixed beta throughout sampling.
 
 ## Confirm that Sol-Attn2 ran
 

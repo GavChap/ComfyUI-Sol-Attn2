@@ -73,8 +73,9 @@ def make_override(previous, beta, min_tokens, dense):
             qi, ki, vi = (x[i:i+1].to(dtype=torch.bfloat16, memory_format=torch.contiguous_format).contiguous()
                           for x in inputs)
             result = sol_attn2.attention(qi, ki, vi, 0.0 if dense else beta, prefix=tokens if dense else prefix)
-            # NVIDIA's H3 integration restores the conditioning queries on SM120.
-            if prefix and not dense and capability == (12, 0):
+            # NVIDIA's H3 integration restores the prefix (conditioning/audio) queries on SM120
+            # in both sparse and dense 4-bit modes.
+            if prefix and capability == (12, 0):
                 rows = comfy.ops.scaled_dot_product_attention(
                     qi[:, :prefix].transpose(1, 2), ki.transpose(1, 2), vi.transpose(1, 2))
                 result[:, :prefix].copy_(rows.transpose(1, 2))
